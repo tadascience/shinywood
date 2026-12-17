@@ -100,7 +100,12 @@ drag <- function(movie, from, to = NULL, by = NULL, seconds = 1) {
     mouse(stage, "mousePressed")
     stage$dragging <- TRUE
     shoot(stage, 0.15)
-    go_to(stage, to %||% (stage$pointer + by), seconds, reachable = FALSE)
+    go_to(
+      stage,
+      to %||% as.vector(stage$pointer + by),
+      seconds,
+      reachable = FALSE
+    )
     shoot(stage, 0.15)
     stage$dragging <- FALSE
     mouse(stage, "mouseReleased")
@@ -183,6 +188,58 @@ pause <- function(movie, seconds = 1) {
   check_movie(movie)
   check_number(seconds, above = 0)
   add_step(movie, "pause", list(seconds), \(stage) shoot(stage, seconds))
+}
+
+#' Zoom
+#'
+#' `zoom_in()` shows a part of the window in all of the video, and `zoom_out()` all of the
+#' window again. The app does not know about it: this is only about what is filmed. The
+#' pointer gets larger, but captions do not change. When the pointer goes somewhere else, the
+#' view follows it.
+#'
+#' Text stays sharp. Images do not have more to show, so plots, and what is drawn on a canvas,
+#' are less sharp than the rest: a higher `scale` in [movie()] helps.
+#'
+#' @inheritParams say
+#' @param at What to have in the middle, as far as the sides of the window allow. A target: see
+#'   [movie()].
+#' @param zoom How much larger than without zoom. By default, as much as it takes to see all of
+#'   the element, but 2 at most. It is also 2 for coordinates. Another `zoom_in()` replaces the
+#'   first one, so use it with another target to go there, or with another `zoom`.
+#' @param seconds How long it takes.
+#' @inherit say return
+#' @export
+#' @examples
+#' movie("app", "demo.mp4") |>
+#'   click("name") |>
+#'   zoom_in("name") |>
+#'   type("Loss of a partner") |>
+#'   zoom_out()
+zoom_in <- function(movie, at, zoom = NULL, seconds = 0.8) {
+  check_movie(movie)
+  check_target(at)
+  if (!is.null(zoom)) {
+    check_number(zoom)
+    if (zoom < 1) {
+      cli::cli_abort("{.arg zoom} must be 1 or more.")
+    }
+  }
+  check_number(seconds)
+  add_step(movie, "zoom_in", list(at, zoom = zoom), \(stage) {
+    position <- locate(stage, at, reachable = FALSE)
+    zoom <- zoom %||% zoom_to_fit(stage, attr(position, "size"))
+    change_view(stage, view_around(stage, position, zoom), seconds)
+  })
+}
+
+#' @rdname zoom_in
+#' @export
+zoom_out <- function(movie, seconds = 0.8) {
+  check_movie(movie)
+  check_number(seconds)
+  add_step(movie, "zoom_out", list(), \(stage) {
+    change_view(stage, full_view, seconds)
+  })
 }
 
 #' Use JavaScript

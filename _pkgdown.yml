@@ -17,6 +17,7 @@ reference:
   - pointer
   - keyboard
   - pause
+  - zoom_in
 - title: Checks
   contents:
   - expect

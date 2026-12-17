@@ -14,6 +14,11 @@ name: action
 permissions:
   contents: read
 
+# A new push replaces the run of the one before.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   film:
     runs-on: ${{ matrix.os }}
@@ -21,7 +26,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        # macOS machines are few: only every week, or when started by hand.
+        os: ${{ fromJSON(contains(fromJSON('["schedule", "workflow_dispatch"]'), github.event_name) && '["ubuntu-latest", "macos-latest", "windows-latest"]' || '["ubuntu-latest", "windows-latest"]') }}
         chrome: [""]
         include:
           - {os: ubuntu-latest, chrome: latest-stable}

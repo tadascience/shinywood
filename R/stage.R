@@ -3,7 +3,7 @@
 
 open_browser <- function(stage, movie, url) {
   # Its own Chrome and not the one that chromote shares, so that it can be closed.
-  stage$browser <- chromote::Chrome$new()
+  stage$browser <- chromote::Chrome$new(args = chrome_args())
   stage$chromote <- chromote::Chromote$new(browser = stage$browser)
   stage$session <- stage$chromote$new_session()
   chrome(
@@ -38,6 +38,27 @@ open_browser <- function(stage, movie, url) {
   if (!is.null(answer$errorText)) {
     cli::cli_abort("Could not open {.url {url}}: {answer$errorText}.")
   }
+}
+
+# On macOS, Chrome runs from a temporary copy of itself, so that it can be updated while it
+# runs. When several start and stop together, the copy can be gone too early: Chrome then
+# crashes, and macOS shows it to the user. Films are short, and do not need the copy.
+chrome_args <- function(
+  args = chromote::get_chrome_args(),
+  macos = Sys.info()[["sysname"]] == "Darwin"
+) {
+  if (!macos) {
+    return(args)
+  }
+  args <- as.character(args)
+  # Chrome only uses the last one.
+  option <- "--disable-features="
+  features <- startsWith(args, option)
+  disabled <- c(
+    substring(args[features], nchar(option) + 1),
+    "MacAppCodeSignClone"
+  )
+  c(args[!features], paste0(option, paste(disabled, collapse = ",")))
 }
 
 # Sends a command to Chrome, and waits for its answer. chromote can wait too, but then an
@@ -129,7 +150,7 @@ shoot <- function(stage, seconds = NULL) {
     stage$next_image <- now() + 1 / stage$fps
     draw(stage)
     stage$images <- stage$images + 1L
-    take_image(stage, image_path(stage, stage$images))
+    take_image(stage, image_path(stage, stage$images), stage$view)
     if (!is.null(stage$click)) {
       stage$click <- stage$click + 1 / (0.3 * stage$fps)
       if (stage$click > 1) stage$click <- NULL
@@ -143,12 +164,26 @@ image_path <- function(stage, i) {
   file.path(stage$folder, "images", sprintf("%06d.jpg", i))
 }
 
-take_image <- function(stage, path) {
+# With a view, only this part of the window, as large as the window. Chrome draws it
+# again, so text is sharp, and the app does not know about it.
+take_image <- function(stage, path, view = NULL) {
+  clip <- if (!is.null(view) && view$zoom > 1) {
+    size <- stage$size / view$zoom
+    list(
+      # From the corner of the page, and not of the window.
+      x = view$x + stage$scroll[[1]],
+      y = view$y + stage$scroll[[2]],
+      width = size[[1]],
+      height = size[[2]],
+      scale = view$zoom
+    )
+  }
   image <- chrome(
     stage,
     "Page.captureScreenshot",
     format = "jpeg",
-    quality = 92
+    quality = 92,
+    clip = clip
   )
   writeBin(jsonlite::base64_dec(image$data), path)
 }
@@ -159,21 +194,29 @@ draw <- function(stage) {
     y = stage$pointer[[2]],
     text = stage$caption,
     side = stage$side,
-    click = stage$click
+    click = stage$click,
+    view = stage$view
   )
   # When the app is loading another page, there is nothing to draw on yet.
-  tryCatch(
+  scroll <- tryCatch(
     evaluate(stage, js_call("window.shinywood?.draw", state)),
     error = \(error) {
       said <- conditionMessage(error$parent %||% error)
-      if (!grepl("context|navigated", said)) stop(error)
+      if (!grepl("context|navigated", said)) {
+        stop(error)
+      }
+      NULL
     }
   )
+  stage$scroll <- unlist(scroll) %||% c(0, 0)
 }
 
 # The caption goes to the other side when the pointer would be on it.
 avoid_caption <- function(stage, position) {
+  view <- stage$view
+  stage$view <- view_showing(stage, position)
   draw(stage)
+  stage$view <- view
   hidden <- evaluate(
     stage,
     js_call("shinywood.onCaption", position[[1]], position[[2]])
@@ -183,8 +226,67 @@ avoid_caption <- function(stage, position) {
   }
 }
 
+# Zoom ---------------------------------------------------------------------
+
+full_view <- list(x = 0, y = 0, zoom = 1)
+
+# To see all of an element, with some room around it. Small ones do not fill the view.
+zoom_to_fit <- function(stage, size, most = 2) {
+  if (is.null(size)) {
+    return(most)
+  }
+  min(max(0.8 * min(stage$size / size), 1), most)
+}
+
+# The view that has a position in its middle, or as close as the window allows.
+view_around <- function(stage, position, zoom) {
+  size <- stage$size / zoom
+  corner <- pmin(pmax(position - size / 2, 0), stage$size - size)
+  list(x = corner[[1]], y = corner[[2]], zoom = zoom)
+}
+
+# The closest view that shows a position, not too close to its sides.
+view_showing <- function(stage, position) {
+  view <- stage$view
+  size <- stage$size / view$zoom
+  corner <- c(view$x, view$y)
+  corner <- pmin(corner, position - 0.15 * size)
+  corner <- pmax(corner, position - 0.85 * size)
+  corner <- pmin(pmax(corner, 0), stage$size - size)
+  list(x = corner[[1]], y = corner[[2]], zoom = view$zoom)
+}
+
+# Between two views, for a part from 0 to 1. The zoom changes by the same ratio in each
+# image, and the sides of the view follow it, so that it goes straight to its place.
+view_between <- function(from, to, part) {
+  zoom <- from$zoom * (to$zoom / from$zoom)^part
+  if (abs(to$zoom - from$zoom) > 1e-6) {
+    part <- (1 / zoom - 1 / from$zoom) / (1 / to$zoom - 1 / from$zoom)
+  }
+  list(
+    x = from$x + (to$x - from$x) * part,
+    y = from$y + (to$y - from$y) * part,
+    zoom = zoom
+  )
+}
+
+change_view <- function(stage, to, seconds) {
+  from <- stage$view
+  for (part in ease(stage, seconds)) {
+    stage$view <- view_between(from, to, part)
+    shoot(stage)
+  }
+}
+
+# Parts from 0 to 1, one for each image, that start and end slowly.
+ease <- function(stage, seconds) {
+  images <- max(1, round(seconds * stage$fps))
+  (1 - cos(pi * seq_len(images) / images)) / 2
+}
+
 # Pointer ------------------------------------------------------------------
 
+# A position, with the size of the element if it is one.
 locate <- function(stage, target, reachable) {
   if (is.numeric(target)) {
     finder <- paste0("() => ", to_js(unname(target)))
@@ -198,7 +300,8 @@ locate <- function(stage, target, reachable) {
     js_call("shinywood.locate", I(finder), reachable, stage$timeout * 1000)
   )
   if (is.null(found$why)) {
-    return(c(found$x, found$y))
+    size <- c(found$width, found$height)
+    return(structure(c(found$x, found$y), size = size))
   }
   detail <- found$detail
   if (is.numeric(unlist(detail))) {
@@ -233,13 +336,14 @@ go_to <- function(stage, target, seconds, reachable = TRUE) {
   }
 }
 
-# Starts and ends slowly.
+# When zoomed in, the view follows if it has to.
 glide <- function(stage, to, seconds) {
   from <- stage$pointer
-  images <- max(1, round(seconds * stage$fps))
-  for (i in seq_len(images)) {
-    part <- (1 - cos(pi * i / images)) / 2
+  view <- stage$view
+  next_view <- view_showing(stage, to)
+  for (part in ease(stage, seconds)) {
     stage$pointer <- from + (to - from) * part
+    stage$view <- view_between(view, next_view, part)
     mouse(stage, "mouseMoved")
     shoot(stage)
   }

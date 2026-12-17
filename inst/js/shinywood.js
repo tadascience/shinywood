@@ -134,7 +134,7 @@
       if (!usable(x, y)) {
         return { why: "covered", detail: describe(topmost(x, y)) };
       }
-      return { x, y };
+      return { x, y, width: box.width, height: box.height };
     }
     const [x, y] = Array.isArray(found) ? found : [found.x, found.y];
     if (!Number.isFinite(x) || !Number.isFinite(y)) {
@@ -219,7 +219,7 @@
 
   // Pointer and caption ----------------------------------------------------
 
-  let host, caption, pointer, ring;
+  let host, screen, caption, pointer, ring;
 
   // In a shadow root, so that the styles of the app do not apply.
   function build() {
@@ -230,6 +230,7 @@
     root.innerHTML = `
       <style>
         div, svg { position: absolute; pointer-events: none; }
+        #screen { width: 100vw; height: 100vh; transform-origin: 0 0; }
         #caption {
           left: 50%; transform: translateX(-50%); box-sizing: border-box;
           width: max-content; max-width: 86%; padding: 0.45em 1em;
@@ -245,21 +246,24 @@
         }
         #pointer { left: -3px; top: -2px; }
       </style>
-      <div id="caption"></div>
+      <div id="screen"><div id="caption"></div></div>
       <div id="ring"></div>
       <svg id="pointer" width="24" height="24" viewBox="0 0 24 24">
         <path d="M3 2 L3 19 L7.5 15 L10.5 21.5 L13.5 20 L10.5 14 L16.5 14 Z"
           fill="#000" stroke="#fff" stroke-width="1.5"/>
       </svg>`;
-    [caption, ring, pointer] =
-      ["caption", "ring", "pointer"].map((id) => root.getElementById(id));
+    [screen, caption, ring, pointer] = ["screen", "caption", "ring", "pointer"]
+      .map((id) => root.getElementById(id));
   }
 
-  // `click` goes from 0 to 1 in the images after a click.
-  function draw({ x, y, text, side, click }) {
+  // `click` goes from 0 to 1 in the images after a click. `view` is the part of the
+  // window that is filmed: the caption has the same place and size in all of them.
+  // Returns where the window is in the page.
+  function draw({ x, y, text, side, click, view }) {
     if (!host) build();
     if (!host.isConnected) document.documentElement.append(host);
-    caption.hidden = !text;
+    screen.style.transform =
+      `translate(${view.x}px, ${view.y}px) scale(${1 / view.zoom})`;
     caption.style.display = text ? "" : "none";
     caption.textContent = text ?? "";
     caption.className = side;
@@ -269,7 +273,7 @@
     ring.style.top = `${y}px`;
     ring.style.transform = `scale(${0.3 + 0.7 * click})`;
     ring.style.opacity = 1 - click;
-    return true;
+    return [window.scrollX, window.scrollY];
   }
 
   // Would the pointer hide part of the caption?

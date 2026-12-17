@@ -29,6 +29,7 @@ Imports:
     shiny (>= 1.8.1)
 Suggests:
     av,
+    jpeg,
     ps,
     testthat (>= 3.2.0),
     withr
