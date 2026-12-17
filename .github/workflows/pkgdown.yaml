@@ -1,0 +1,71 @@
+# Builds the website, and publishes it from main. An article films an app, so there is
+# no website when the film fails. In the settings of the repository, Pages must have
+# "GitHub Actions" as its source.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+name: pkgdown
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+      LANGUAGE: en
+      TZ: UTC
+    steps:
+      - uses: actions/checkout@v7
+      - uses: r-lib/actions/setup-pandoc@v2
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+      # Without the suggested packages: av would install the libraries of FFmpeg.
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          dependencies: '"hard"'
+          extra-packages: any::pkgdown, local::.
+          needs: website
+      # As in the README.
+      - name: Install ffmpeg
+        run: |
+          python3 -m venv "$RUNNER_TEMP/ffmpeg"
+          "$RUNNER_TEMP/ffmpeg/bin/pip" install imageio-ffmpeg
+          sudo ln -s "$("$RUNNER_TEMP/ffmpeg/bin/python" -c \
+            'import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())')" \
+            /usr/local/bin/ffmpeg
+      - run: pkgdown::build_site_github_pages(new_process = FALSE, install = FALSE)
+        shell: Rscript {0}
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: failed-movie
+          path: "**/*-failed.jpg"
+          if-no-files-found: ignore
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: docs
+
+  publish:
+    if: ${{ github.event_name != 'pull_request' && github.ref_name == 'main' && !github.event.repository.fork }}
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5

@@ -6,3 +6,6 @@
 .claude/settings.local.json
 # Videos are filmed when they are needed, never committed.
 *.mp4
+vignettes/articles/*.jpg
+*-failed.jpg
+docs

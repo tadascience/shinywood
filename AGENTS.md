@@ -28,6 +28,10 @@ at a video: tests do not see it.
 | `R/app.R` | The process of the app |
 | `inst/js/shinywood.js` | In the page: idle, targets, checks, and drawing the pointer and captions |
 
+The website uses the template `tadascience/tada.pkgdown`. Its article films an app each time
+it is built. GitHub builds it with the recipe for GitHub Actions of the README: keep them
+the same.
+
 ## Design
 
 - **On chromote, without shinytest2.** Outside of tests, `AppDriver$new()` stops with the

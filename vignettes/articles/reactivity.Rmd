@@ -1,0 +1,124 @@
+---
+title: "Make a movie"
+description: >
+  Film one of the example apps of shiny, step by step.
+# Only what is in `src` is found.
+resource_files:
+- reactivity.jpg
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+options(cli.progress_show_after = Inf)
+```
+
+This is the movie that we are going to make, of an app that comes with shiny. Nobody
+recorded it: it is filmed by the code of this page, each time the website is built.
+
+```{=html}
+<video src="reactivity.mp4" poster="reactivity.jpg" width="1280" height="720"
+  style="width: 100%; height: auto; border: 1px solid #dedede" controls muted playsinline
+  aria-label="The Reactivity example app of shiny. The pointer opens the menu of datasets and chooses cars: the summary and the table change. Then it clicks on the caption, and types Speed and stopping distance, which becomes the title of the page."></video>
+```
+
+## Choose an app
+
+`movie()` starts with the app, and the file to make. shiny has example apps, each in a
+folder:
+
+```{r}
+library(shinywood)
+
+app <- system.file("examples-shiny", "03_reactivity", package = "shiny")
+demo <- movie(app, "reactivity.mp4")
+```
+
+This one, "Reactivity", has three inputs: `caption`, `dataset` and `obs`. These ids are all
+we need to know about it.
+
+The app can also be an app object, a URL, or a function that returns an app: see
+`?movie`.
+
+## Write the scenario
+
+A movie is a list of steps, added with a pipe. First, choose another dataset:
+
+```{r}
+demo <- demo |>
+  say("The page follows what you choose", seconds = 2) |>
+  click("dataset") |>
+  click("[data-value=cars]") |>
+  pause(1)
+```
+
+- `say()` shows a caption. It stays until the next one.
+- `click("dataset")` takes the pointer to the input with this id, and clicks on it. This
+  opens the menu.
+- The choices of the menu have no id, so the next click uses a CSS selector. The
+  inspector of your browser helps to find one.
+- `pause()` gives the viewer some time to look.
+
+There is no need to say how long the app takes. shinywood waits until Shiny is idle
+before the next step, and does not film the wait.
+
+Then, change the caption. `type()` writes where the focus is, so click on the field first:
+
+```{r}
+demo <- demo |>
+  say("And what you type") |>
+  click("caption") |>
+  type("Speed and stopping distance", replace = TRUE) |>
+  pause(1.5)
+```
+
+## Check how it ends
+
+No video is better than one where something did not work. These steps are not in the
+video, but there is no video if what they expect is not true:
+
+```{r}
+demo <- demo |>
+  expect_text("h3", "Speed and stopping distance") |>
+  expect_text("summary", "dist")
+```
+
+So far, nothing happened in the app. This is only a description, which can be printed:
+
+```{r}
+demo
+```
+
+## Film it
+
+`film()` starts the app and a Chrome without a window, plays the steps, makes the
+video, and stops both:
+
+```{r film}
+film(demo)
+```
+
+It also makes `reactivity.jpg`, the first image, to show while the video loads.
+
+## When something goes wrong
+
+Let's say that the input had another name. The error says which step failed, and why:
+
+```{r failure, error = TRUE}
+movie(app, "wrong.mp4", timeout = 2) |>
+  say("The page follows what you choose") |>
+  click("data") |>
+  film()
+```
+
+The image that it mentions shows the app at that moment. So when the app changes, the
+script either makes an up-to-date video, or says what to change.
+
+## Put it on a web page
+
+```html
+<video src="reactivity.mp4" poster="reactivity.jpg" width="1280" height="720"
+  controls muted playsinline aria-label="What happens in the video"></video>
+```
+
+Describe the video in `aria-label`, for people who cannot see it. To film when a website
+is built, as here, see [On GitHub Actions](../index.html#on-github-actions).

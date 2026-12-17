@@ -1,0 +1,31 @@
+url: https://tada.science/shinywood/
+
+template:
+  package: tada.pkgdown
+
+home:
+  title: Film demos of Shiny apps from a script
+
+reference:
+- title: Make a movie
+  contents:
+  - movie
+  - film
+- title: Steps
+  contents:
+  - say
+  - pointer
+  - keyboard
+  - pause
+- title: Checks
+  contents:
+  - expect
+- title: JavaScript
+  contents:
+  - at_js
+
+articles:
+- title: Articles
+  navbar: ~
+  contents:
+  - articles/reactivity

@@ -11,6 +11,8 @@ Description: Write the demo video of a 'shiny' app as a script: a scenario of
     run the script again. Steps wait until the app is idle, can check what it
     shows, and stop the film when something does not go as planned.
 License: MIT + file LICENSE
+URL: https://tada.science/shinywood/, https://github.com/tadascience/shinywood
+BugReports: https://github.com/tadascience/shinywood/issues
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 Depends:
@@ -30,6 +32,7 @@ Suggests:
     ps,
     testthat (>= 3.2.0),
     withr
+Config/Needs/website: tadascience/tada.pkgdown
 Config/testthat/edition: 3
 Config/testthat/parallel: true
 Config/roxygen2/version: 8.1.2

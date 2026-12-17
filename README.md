@@ -2,6 +2,7 @@
 
 <!-- badges: start -->
 [![Lifecycle: experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental)
+[![R-CMD-check](https://github.com/tadascience/shinywood/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/tadascience/shinywood/actions/workflows/R-CMD-check.yaml)
 <!-- badges: end -->
 
 Film demos of Shiny apps from a script.
@@ -48,6 +49,9 @@ movie(app, "reactivity.mp4") |>
 app and Chrome, plays the steps, writes `reactivity.mp4` and its first image,
 `reactivity.jpg`, and stops both. As a movie is an ordinary value, print it to see its
 steps, add some in a loop, or film it in several languages.
+
+[Make a movie](https://tada.science/shinywood/articles/reactivity.html) goes through it step
+by step, and shows the result.
 
 **The app** is a folder, a URL, an app object, or a function that returns one. Use a
 function to film a package that you are working on:
@@ -107,7 +111,7 @@ jobs:
   website:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: r-lib/actions/setup-r@v2
         with:
           use-public-rspm: true
@@ -124,7 +128,7 @@ jobs:
       - name: Film the demo
         run: Rscript website/demo.R
         timeout-minutes: 10
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: failed-demo
