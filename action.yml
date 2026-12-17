@@ -8,7 +8,8 @@ branding:
 inputs:
   script:
     description: >
-      R script that films, such as website/demo.R. Several can be given, one per line.
+      R script that films, such as website/demo.R. Several can be given, one per line. They
+      run from the root of the repository, and the videos go where they say.
       Without it, the action only installs what filming needs.
     default: ""
   chrome-version:

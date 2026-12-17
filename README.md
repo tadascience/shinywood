@@ -123,6 +123,18 @@ jobs:
       # Then build the website, with the video.
 ```
 
+The video goes where the script says: with `movie(app, "website/demo.mp4")`, it is
+`website/demo.mp4` from the root of the repository, with `website/demo.jpg` next to it. They
+are there for the next steps of the job, and not kept after it. To download them from the
+page of the workflow, add a step:
+
+```yaml
+      - uses: actions/upload-artifact@v7
+        with:
+          name: demo
+          path: website/demo.*
+```
+
 When a step of the movie fails, so does the workflow, and the image of what the app looked
 like is in its artifacts. Without `script`, the action only installs, for a website that
 films while it is built, such as
