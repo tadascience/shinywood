@@ -102,67 +102,17 @@ Caused by error:
 ## On GitHub Actions
 
 Film the demo when the website is built, rather than committing a video. This repository
-is also an action, which installs shinywood and what it needs, and runs your script:
+is also an action, which installs what filming needs, and runs your script:
 
 ```yaml
-jobs:
-  website:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: r-lib/actions/setup-r@v2
-        with:
-          use-public-rspm: true
-      # What the app needs. Here, the app is a package.
-      - uses: r-lib/actions/setup-r-dependencies@v2
-        with:
-          extra-packages: any::pkgload
-      - uses: tadascience/shinywood@main
-        with:
-          script: website/demo.R
-      # Then build the website, with the video.
+- uses: tadascience/shinywood@main
+  with:
+    script: website/demo.R
 ```
 
-Here, `website/demo.R` could be:
-
-```r
-library(shinywood)
-
-# The app of the package in this repository
-app <- function() {
-  pkgload::load_all()
-  run_my_app()
-}
-
-movie(app, "website/demo.mp4") |>
-  say("Choose a dataset") |>
-  click("dataset") |>
-  click("[data-value=cars]") |>
-  pause(2) |>
-  expect_text("summary", "dist") |>
-  film()
-```
-
-The video goes where the script says, from the root of the repository: `website/demo.mp4`,
-with its first image next to it, `website/demo.jpg`. They are there for the next steps of the job, and not kept after it. To download them from the
-page of the workflow, add a step:
-
-```yaml
-      - uses: actions/upload-artifact@v7
-        with:
-          name: demo
-          path: website/demo.*
-```
-
-When a step of the movie fails, so does the workflow, and the image of what the app looked
-like is in its artifacts. Without `script`, the action only installs, for a website that
-films while it is built, such as
-[the one of shinywood](https://tada.science/shinywood/articles/reactivity.html).
-
-It runs on Linux, macOS and Windows, with the Chrome of the machine. To choose a version,
-so that the movie does not change with it, use `chrome-version`, such as `133.0.6943.141`.
-It is then installed with the
-[action of chromote](https://rstudio.github.io/chromote/articles/github-actions.html).
+The video is then there for the next steps of the job, where the script says. See
+[Film on GitHub Actions](https://tada.science/shinywood/articles/github-actions.html) for a
+whole workflow.
 
 ## On a web page
 

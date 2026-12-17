@@ -121,4 +121,4 @@ script either makes an up-to-date video, or says what to change.
 ```
 
 Describe the video in `aria-label`, for people who cannot see it. To film when a website
-is built, as here, see [On GitHub Actions](../index.html#on-github-actions).
+is built, as here, see [Film on GitHub Actions](github-actions.html).

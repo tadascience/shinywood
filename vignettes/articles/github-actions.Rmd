@@ -1,0 +1,162 @@
+---
+title: "Film on GitHub Actions"
+description: >
+  Make the movie each time the website is built, so that it always shows the app as it is.
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(eval = FALSE)
+```
+
+A video in a repository is soon out of date, and makes the repository heavy. It is better
+to commit the script, and to film when the website is built. The repository of shinywood
+is also a GitHub action, which does that.
+
+## The script
+
+It is an ordinary script, which also runs on your computer. This is what `website/demo.R`
+could be, in the repository of a package with an app:
+
+```{r}
+library(shinywood)
+
+# The app of the package in this repository
+app <- function() {
+  pkgload::load_all()
+  run_my_app()
+}
+
+movie(app, "website/demo.mp4") |>
+  say("Choose a dataset") |>
+  click("dataset") |>
+  click("[data-value=cars]") |>
+  pause(2) |>
+  expect_text("summary", "dist") |>
+  film()
+```
+
+[Make a movie](reactivity.html) says how to write it. Finish with a check or two: on GitHub,
+nobody looks at the app while it is filmed.
+
+## The workflow
+
+Here, the website is made with Quarto, from the folder `website`:
+
+```yaml
+on:
+  push:
+    branches: main
+
+name: website
+
+permissions:
+  contents: read
+
+jobs:
+  website:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: quarto-dev/quarto-actions/setup@v2
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+
+      # What the app needs, here the dependencies of the package, and pkgload.
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          extra-packages: any::pkgload
+
+      - uses: tadascience/shinywood@main
+        with:
+          script: website/demo.R
+
+      - run: quarto render website
+      # Then publish website/_site, as usual.
+```
+
+The action installs shinywood and `ffmpeg`, and runs the script. It works on Linux, macOS and
+Windows.
+
+## Where the movie goes
+
+It goes where the script says, from the root of the repository. Here, this is
+`website/demo.mp4`, with its first image next to it, `website/demo.jpg`. Both are there for
+the next steps of the job, such as `quarto render`.
+
+They are not kept after the job, so there is nothing to commit: add them to `.gitignore`. To
+download them from the page of the workflow, for example to look at the movie of a pull
+request, add a step:
+
+```yaml
+      - uses: actions/upload-artifact@v7
+        with:
+          name: demo
+          path: website/demo.*
+```
+
+## When a step fails
+
+The workflow fails too, so the website stays as it was. The log says which step of the movie
+failed, and why. The artifact `failed-movie` has an image of the app at that moment.
+
+When several jobs of a workflow film, give each artifact its own name:
+
+```yaml
+      - uses: tadascience/shinywood@main
+        with:
+          script: website/demo.R
+          failed: failed-demo
+```
+
+## In a pkgdown website
+
+An article can film while it is built, as [Make a movie](reactivity.html) does. Then there is
+no script to run. Without `script`, the action only installs what filming needs:
+
+```yaml
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          extra-packages: any::pkgdown, local::.
+          needs: website
+      - uses: tadascience/shinywood@main
+      - run: pkgdown::build_site_github_pages(new_process = FALSE, install = FALSE)
+        shell: Rscript {0}
+```
+
+In the article, call `film()` in a chunk, and show the video with HTML. rmarkdown finds the
+video by itself, but not its first image, which has to be in the header:
+
+```yaml
+resource_files:
+- demo.jpg
+```
+
+```html
+<video src="demo.mp4" poster="demo.jpg" controls muted playsinline
+  aria-label="What happens in the video"></video>
+```
+
+## Choose a version of Chrome
+
+By default, the movie is made with the Chrome of the machine, which GitHub updates. To always
+use the same one, choose a version:
+
+```yaml
+      - uses: tadascience/shinywood@main
+        with:
+          script: website/demo.R
+          chrome-version: 133.0.6943.141
+```
+
+It is installed with the
+[action of chromote](https://rstudio.github.io/chromote/articles/github-actions.html), also
+when the machine has no Chrome.
+
+## Inputs
+
+| Input | Default | |
+| --- | --- | --- |
+| `script` | | Script that films. Several can be given, one per line. Without it, the action only installs. |
+| `chrome-version` | | Version of Chrome, such as `133.0.6943.141` or `latest-stable`. By default, the one of the machine. |
+| `failed` | `failed-movie` | Name of the artifact with the image of a failed step. |

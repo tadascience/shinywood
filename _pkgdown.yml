@@ -29,3 +29,4 @@ articles:
   navbar: ~
   contents:
   - articles/reactivity
+  - articles/github-actions
