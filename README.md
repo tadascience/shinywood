@@ -53,9 +53,6 @@ app and Chrome, plays the steps, writes `reactivity.mp4` and its first image,
 `reactivity.jpg`, and stops both. As a movie is an ordinary value, print it to see its
 steps, add some in a loop, or film it in several languages.
 
-[Make a movie](https://tada.science/shinywood/articles/reactivity.html) goes through it step
-by step, and shows the result.
-
 **The app** is a folder, a URL, an app object, or a function that returns one. Use a
 function to film a package that you are working on:
 
@@ -68,8 +65,7 @@ movie(language = "en", path = "demo.mp4", app = \() {
 
 **Steps** are `click()`, `double_click()`, `move()`, `drag()`, `type()`, `press()` for
 keys, `zoom_in()` and `zoom_out()`, `pause()`, `say()` for captions, and `run_js()` for the
-rest. Between steps,
-shinywood waits for Shiny to be idle. This is not filmed.
+rest. Between steps, shinywood waits for Shiny to be idle. This is not filmed.
 
 **Targets** are the id of an input, a CSS selector, coordinates, or `at_js()` for what is
 drawn on a canvas:
@@ -103,32 +99,10 @@ Caused by error:
 - Fonts are the ones of the computer that films, so a video made on Linux looks a bit
   different from one made on a Mac.
 
-## On GitHub Actions
+## Learn more
 
-Film the demo when the website is built, rather than committing a video. This repository
-is also an action, which installs what filming needs, and runs your script:
-
-```yaml
-- uses: tadascience/shinywood@actions/v1
-  with:
-    script: website/demo.R
-```
-
-The video is then there for the next steps of the job, where the script says. See
-[Film on GitHub Actions](https://tada.science/shinywood/articles/github-actions.html) for a
-whole workflow.
-
-## On a web page
-
-Show the first image while the video loads, describe it for people who cannot see it, and
-do not play it by itself for people who prefer less motion:
-
-```html
-<video id="demo" src="demo.mp4" poster="demo.jpg" width="1280" height="720"
-  muted loop playsinline controls aria-label="What happens in the video"></video>
-<script>
-  if (matchMedia("(prefers-reduced-motion: no-preference)").matches) {
-    document.getElementById("demo").play();
-  }
-</script>
-```
+- [Make a movie](https://tada.science/shinywood/articles/reactivity.html) goes through the
+  example above step by step, and shows the movie.
+- [Film on GitHub Actions](https://tada.science/shinywood/articles/github-actions.html) is
+  about the action of this repository, `tadascience/shinywood@actions/v1`, which films when
+  your website is built, rather than committing a video.
