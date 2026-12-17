@@ -30,16 +30,10 @@ jobs:
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
           dependencies: '"hard"'
-          extra-packages: any::pkgdown, local::.
+          extra-packages: any::pkgdown
           needs: website
-      # As in the README.
-      - name: Install ffmpeg
-        run: |
-          python3 -m venv "$RUNNER_TEMP/ffmpeg"
-          "$RUNNER_TEMP/ffmpeg/bin/pip" install imageio-ffmpeg
-          sudo ln -s "$("$RUNNER_TEMP/ffmpeg/bin/python" -c \
-            'import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())')" \
-            /usr/local/bin/ffmpeg
+      # Installs shinywood, and what the article needs to film.
+      - uses: ./
       - run: pkgdown::build_site_github_pages(new_process = FALSE, install = FALSE)
         shell: Rscript {0}
       - uses: actions/upload-artifact@v7

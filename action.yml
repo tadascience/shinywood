@@ -1,0 +1,100 @@
+# Used as tadascience/shinywood@actions/v1. This tag moves to each version of the action
+# that should be used, apart from the versions of the package:
+#
+#   git tag -f actions/v1 && git push --force origin refs/tags/actions/v1
+#
+# The action installs the package of the same commit, so moving the tag also updates the
+# package. For a change that breaks workflows, make actions/v2 instead.
+
+name: Film demos of Shiny apps
+description: Make movies of Shiny apps from R scripts, with the shinywood package
+author: tada.science
+branding:
+  icon: film
+  color: purple
+
+inputs:
+  script:
+    description: >
+      R script that films, such as website/demo.R. Several can be given, one per line. They
+      run from the root of the repository, and the videos go where they say.
+      Without it, the action only installs what filming needs.
+    default: ""
+  chrome-version:
+    description: >
+      Version of Chrome to film with, such as 133.0.6943.141 or latest-stable: see
+      https://github.com/rstudio/chromote/tree/main/setup-chromote. By default, it is the
+      Chrome of the machine, or latest-stable when there is none.
+    default: ""
+  failed:
+    description: >
+      Name of the artifact with what the app looked like when a step failed. Choose another
+      one for each job of the workflow that uses this action.
+    default: failed-movie
+
+runs:
+  using: composite
+  steps:
+    # The version of the package that comes with this version of the action.
+    - name: Install shinywood
+      shell: Rscript {0}
+      env:
+        SHINYWOOD: ${{ github.action_path }}
+      run: |
+        if (identical(unname(getOption("repos")["CRAN"]), "@CRAN@")) {
+          options(repos = c(CRAN = "https://cloud.r-project.org"))
+        }
+        if (!requireNamespace("pak", quietly = TRUE)) install.packages("pak")
+        path <- normalizePath(Sys.getenv("SHINYWOOD"), winslash = "/")
+        pak::pak(paste0("local::", path), upgrade = FALSE, ask = FALSE)
+
+    - name: Look for Chrome
+      id: chrome
+      shell: Rscript {0}
+      env:
+        VERSION: ${{ inputs.chrome-version }}
+      run: |
+        version <- Sys.getenv("VERSION")
+        if (version == "" && is.null(chromote::find_chrome())) {
+          version <- "latest-stable"
+        }
+        cat("version=", version, "\n", sep = "", file = Sys.getenv("GITHUB_OUTPUT"), append = TRUE)
+
+    - name: Install Chrome
+      if: steps.chrome.outputs.version != ''
+      uses: rstudio/chromote/setup-chromote@actions/v1
+      with:
+        chrome-version: ${{ steps.chrome.outputs.version }}
+
+    # A single file from PyPI. The av package needs many libraries on Linux.
+    - name: Install ffmpeg
+      shell: bash
+      run: |
+        if command -v ffmpeg; then exit 0; fi
+        python=$(command -v python3 || command -v python)
+        "$python" -m pip install --quiet --target "$RUNNER_TEMP/imageio" imageio-ffmpeg
+        mkdir -p "$RUNNER_TEMP/ffmpeg"
+        PYTHONPATH="$RUNNER_TEMP/imageio" "$python" -c '
+        import imageio_ffmpeg, os, shutil, sys
+        name = "ffmpeg.exe" if os.name == "nt" else "ffmpeg"
+        shutil.copy(imageio_ffmpeg.get_ffmpeg_exe(), os.path.join(sys.argv[1], name))
+        ' "$RUNNER_TEMP/ffmpeg"
+        echo "$RUNNER_TEMP/ffmpeg" >> "$GITHUB_PATH"
+
+    - name: Film
+      if: inputs.script != ''
+      shell: bash
+      env:
+        SCRIPTS: ${{ inputs.script }}
+      run: |
+        while IFS= read -r script; do
+          if [ -n "$script" ]; then Rscript "$script" < /dev/null; fi
+        done <<< "$SCRIPTS"
+
+    - name: Keep what the app looked like
+      if: failure()
+      uses: actions/upload-artifact@v7
+      with:
+        name: ${{ inputs.failed }}
+        path: "**/*-failed.jpg"
+        if-no-files-found: ignore

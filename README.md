@@ -101,41 +101,18 @@ Caused by error:
 
 ## On GitHub Actions
 
-Film the demo when the website is built, rather than committing a video. Chrome is
-already there on the runners. `av` would install about 100 MB of FFmpeg libraries from
-Ubuntu's servers, which are sometimes slow, so this takes a single `ffmpeg` file from PyPI
-instead:
+Film the demo when the website is built, rather than committing a video. This repository
+is also an action, which installs what filming needs, and runs your script:
 
 ```yaml
-jobs:
-  website:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: r-lib/actions/setup-r@v2
-        with:
-          use-public-rspm: true
-      - uses: r-lib/actions/setup-r-dependencies@v2
-        with:
-          extra-packages: github::tadascience/shinywood, any::pkgload
-      - name: Install ffmpeg
-        run: |
-          python3 -m venv "$RUNNER_TEMP/ffmpeg"
-          "$RUNNER_TEMP/ffmpeg/bin/pip" install imageio-ffmpeg
-          sudo ln -s "$("$RUNNER_TEMP/ffmpeg/bin/python" -c \
-            'import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())')" \
-            /usr/local/bin/ffmpeg
-      - name: Film the demo
-        run: Rscript website/demo.R
-        timeout-minutes: 10
-      - uses: actions/upload-artifact@v7
-        if: failure()
-        with:
-          name: failed-demo
-          path: "**/*-failed.jpg"
-          if-no-files-found: ignore
-      # Then build the website, with the video.
+- uses: tadascience/shinywood@actions/v1
+  with:
+    script: website/demo.R
 ```
+
+The video is then there for the next steps of the job, where the script says. See
+[Film on GitHub Actions](https://tada.science/shinywood/articles/github-actions.html) for a
+whole workflow.
 
 ## On a web page
 

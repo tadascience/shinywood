@@ -1,0 +1,63 @@
+# Uses the action of this repository, to film the demo of the package. The second job
+# checks that the workflow fails when a step of the movie does.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  # To notice when a new version of Chrome or of ffmpeg breaks something.
+  schedule:
+    - cron: "0 8 * * 1"
+  workflow_dispatch:
+
+name: action
+
+permissions:
+  contents: read
+
+jobs:
+  film:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        chrome: [""]
+        include:
+          - {os: ubuntu-latest, chrome: latest-stable}
+    env:
+      LANGUAGE: en
+    steps:
+      - uses: actions/checkout@v7
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+      - uses: ./
+        with:
+          script: inst/demo.R
+          chrome-version: ${{ matrix.chrome }}
+          failed: failed-movie-${{ matrix.os }}${{ matrix.chrome }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: movie-${{ matrix.os }}${{ matrix.chrome }}
+          path: reactivity.*
+
+  failure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      LANGUAGE: en
+    steps:
+      - uses: actions/checkout@v7
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+      - name: Change the name of an input in the demo
+        run: sed 's/"dataset"/"datasets"/' inst/demo.R > wrong.R
+      - uses: ./
+        id: film
+        continue-on-error: true
+        with:
+          script: wrong.R
+          failed: failed-on-purpose
+      - run: test "${{ steps.film.outcome }}" = failure && test -f reactivity-failed.jpg && test ! -f reactivity.mp4
