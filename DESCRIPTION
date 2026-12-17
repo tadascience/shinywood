@@ -1,0 +1,36 @@
+Package: shinywood
+Title: Film Demos of Shiny Apps from a Script
+Version: 0.0.0.9000
+Authors@R: c(
+    person("Romain", "François", email = "romain@tada.science", role = c("aut", "cre")),
+    person("tada.science", role = "cph")
+  )
+Description: Write the demo video of a 'shiny' app as a script: a scenario of
+    clicks, typing, drags and captions, played in the real app in a 'Chrome'
+    browser without a window, and filmed image by image. When the app changes,
+    run the script again. Steps wait until the app is idle, can check what it
+    shows, and stop the film when something does not go as planned.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+Depends:
+    R (>= 4.2.0)
+Imports:
+    callr,
+    chromote (>= 0.5.0),
+    cli,
+    codetools,
+    jsonlite,
+    later,
+    processx,
+    rlang (>= 1.1.0),
+    shiny
+Suggests:
+    av,
+    bslib,
+    ps,
+    testthat (>= 3.2.0),
+    withr
+Config/testthat/edition: 3
+Config/testthat/parallel: true
+Config/roxygen2/version: 8.1.2

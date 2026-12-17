@@ -1,0 +1,146 @@
+# shinywood
+
+<!-- badges: start -->
+[![Lifecycle: experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental)
+<!-- badges: end -->
+
+Film demos of Shiny apps from a script.
+
+A demo video is out of date as soon as the app changes. With shinywood, it is an R
+script: a scenario that is played in the real app, in a Chrome without a window. When
+the app changes, run the script again. If a step fails, so does the script: no video is
+better than a wrong one.
+
+## Installation
+
+```r
+# install.packages("pak")
+pak::pak("tadascience/shinywood")
+```
+
+It needs [Chrome](https://www.google.com/chrome/), and something to make videos:
+the av package (`pak::pak("av")`), or the `ffmpeg` command.
+
+## Film an app
+
+This films the example app of the package:
+
+```r
+library(shinywood)
+
+movie(system.file("example", package = "shinywood"), "watchlist.mp4") |>
+  say("A list of films to watch", seconds = 2) |>
+  click("title") |>
+  type("Playtime") |>
+  say("Drag to choose the year") |>
+  drag("year", by = c(11, 0)) |>
+  click("add") |>
+  say("The film is in the list, and in the plot") |>
+  pause(2) |>
+  expect_text("films", "Playtime") |>
+  film()
+```
+
+`movie()` and the steps only describe: nothing happens before `film()`, which starts the
+app and Chrome, plays the steps, writes `watchlist.mp4` and its first image,
+`watchlist.jpg`, and stops both. As a movie is an ordinary value, print it to see its
+steps, add some in a loop, or film it in several languages.
+
+**The app** is a folder, a URL, an app object, or a function that returns one. Use a
+function to film a package that you are working on:
+
+```r
+movie(language = "en", path = "demo.mp4", app = \() {
+  pkgload::load_all()
+  run_my_app()
+})
+```
+
+**Steps** are `click()`, `double_click()`, `move()`, `drag()`, `type()`, `press()` for
+keys, `pause()`, `say()` for captions, and `run_js()` for the rest. Between steps,
+shinywood waits for Shiny to be idle. This is not filmed.
+
+**Targets** are the id of an input, a CSS selector, coordinates, or `at_js()` for what is
+drawn on a canvas:
+
+```r
+node <- function(label) {
+  at_js("myGraph.positionOf(label)", label = label)
+}
+demo |> click(node("Loneliness"))
+```
+
+**Checks** are `expect_text()` and `expect_js()`. A movie also fails without them when a
+target is missing, hidden or covered, when an output shows an error, or when the app
+stops. The error names the step, and an image shows what the app looked like:
+
+```
+Error:
+! Step 6 of 9 failed: `click("ad")`.
+ℹ This is what it looked like: 'watchlist-failed.jpg'.
+Caused by error:
+! Nothing on the page matches `"ad"`.
+```
+
+## Good to know
+
+- The app runs in real time, but the video counts in images. If images take long to make,
+  animations of the app look too fast: use fewer images per second (`fps`), or a lower
+  level of detail (`scale`).
+- Menus drawn by the operating system are not filmed, such as the ones of
+  `selectInput(selectize = FALSE)`.
+- Fonts are the ones of the computer that films, so a video made on Linux looks a bit
+  different from one made on a Mac.
+
+## On GitHub Actions
+
+Film the demo when the website is built, rather than committing a video. Chrome is
+already there on the runners. `av` would install about 100 MB of FFmpeg libraries from
+Ubuntu's servers, which are sometimes slow, so this takes a single `ffmpeg` file from PyPI
+instead:
+
+```yaml
+jobs:
+  website:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          extra-packages: github::tadascience/shinywood, any::pkgload
+      - name: Install ffmpeg
+        run: |
+          python3 -m venv "$RUNNER_TEMP/ffmpeg"
+          "$RUNNER_TEMP/ffmpeg/bin/pip" install imageio-ffmpeg
+          sudo ln -s "$("$RUNNER_TEMP/ffmpeg/bin/python" -c \
+            'import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())')" \
+            /usr/local/bin/ffmpeg
+      - name: Film the demo
+        run: Rscript website/demo.R
+        timeout-minutes: 10
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: failed-demo
+          path: "**/*-failed.jpg"
+          if-no-files-found: ignore
+      # Then build the website, with the video.
+```
+
+## On a web page
+
+Show the first image while the video loads, describe it for people who cannot see it, and
+do not play it by itself for people who prefer less motion:
+
+```html
+<video id="demo" src="demo.mp4" poster="demo.jpg" width="1280" height="720"
+  muted loop playsinline controls aria-label="What happens in the video"></video>
+<script>
+  if (matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+    document.getElementById("demo").play();
+  }
+</script>
+```

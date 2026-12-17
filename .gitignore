@@ -1,0 +1,8 @@
+.Rproj.user
+*.Rproj
+.Rhistory
+.RData
+.DS_Store
+.claude/settings.local.json
+# Videos are filmed when they are needed, never committed.
+*.mp4
