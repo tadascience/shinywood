@@ -36,6 +36,6 @@ when an output shows an error.
 }
 \examples{
 movie("app", "demo.mp4") |>
-  expect_text("films", "Playtime") |>
+  expect_text("summary", "dist") |>
   expect_js("document.querySelectorAll('li').length === n", n = 4)
 }

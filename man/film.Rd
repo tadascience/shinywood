@@ -33,11 +33,10 @@ when av is not installed.
 
 \examples{
 \dontrun{
-app <- system.file("example", package = "shinywood")
-movie(app, "watchlist.mp4") |>
-  say("What to watch next?") |>
-  click("title") |>
-  type("Playtime") |>
+app <- system.file("examples-shiny", "03_reactivity", package = "shiny")
+movie(app, "reactivity.mp4") |>
+  click("caption") |>
+  type("Rocks", replace = TRUE) |>
   film()
 }
 }

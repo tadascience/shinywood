@@ -11,7 +11,7 @@ Run R with English messages:
 LANGUAGE=en Rscript -e 'devtools::document()'
 LANGUAGE=en Rscript -e 'devtools::test()'
 LANGUAGE=en Rscript -e 'devtools::check()'
-LANGUAGE=en Rscript inst/example/demo.R  # With the package installed
+LANGUAGE=en Rscript inst/demo.R  # With the package installed
 ```
 
 The tests that film need Chrome, and av or `ffmpeg`. They take about a minute in all:

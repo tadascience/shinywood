@@ -24,10 +24,9 @@ Imports:
     later,
     processx,
     rlang (>= 1.1.0),
-    shiny
+    shiny (>= 1.8.1)
 Suggests:
     av,
-    bslib,
     ps,
     testthat (>= 3.2.0),
     withr

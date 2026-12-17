@@ -1,4 +1,4 @@
-# shinywood
+# shinywood <img src="man/figures/logo.svg" align="right" height="139" alt="" />
 
 <!-- badges: start -->
 [![Lifecycle: experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental)
@@ -23,27 +23,30 @@ the av package (`pak::pak("av")`), or the `ffmpeg` command.
 
 ## Film an app
 
-This films the example app of the package:
+This films one of the example apps of shiny:
 
 ```r
 library(shinywood)
 
-movie(system.file("example", package = "shinywood"), "watchlist.mp4") |>
-  say("A list of films to watch", seconds = 2) |>
-  click("title") |>
-  type("Playtime") |>
-  say("Drag to choose the year") |>
-  drag("year", by = c(11, 0)) |>
-  click("add") |>
-  say("The film is in the list, and in the plot") |>
-  pause(2) |>
-  expect_text("films", "Playtime") |>
+app <- system.file("examples-shiny", "03_reactivity", package = "shiny")
+
+movie(app, "reactivity.mp4") |>
+  say("The page follows what you choose", seconds = 2) |>
+  click("dataset") |>
+  click("[data-value=cars]") |>
+  pause(1) |>
+  say("And what you type") |>
+  click("caption") |>
+  type("Speed and stopping distance", replace = TRUE) |>
+  pause(1.5) |>
+  expect_text("h3", "Speed and stopping distance") |>
+  expect_text("summary", "dist") |>
   film()
 ```
 
 `movie()` and the steps only describe: nothing happens before `film()`, which starts the
-app and Chrome, plays the steps, writes `watchlist.mp4` and its first image,
-`watchlist.jpg`, and stops both. As a movie is an ordinary value, print it to see its
+app and Chrome, plays the steps, writes `reactivity.mp4` and its first image,
+`reactivity.jpg`, and stops both. As a movie is an ordinary value, print it to see its
 steps, add some in a loop, or film it in several languages.
 
 **The app** is a folder, a URL, an app object, or a function that returns one. Use a
@@ -76,10 +79,10 @@ stops. The error names the step, and an image shows what the app looked like:
 
 ```
 Error:
-! Step 6 of 9 failed: `click("ad")`.
-ℹ This is what it looked like: 'watchlist-failed.jpg'.
+! Step 2 of 10 failed: `click("data")`.
+ℹ This is what it looked like: 'reactivity-failed.jpg'.
 Caused by error:
-! Nothing on the page matches `"ad"`.
+! Nothing on the page matches `"data"`.
 ```
 
 ## Good to know

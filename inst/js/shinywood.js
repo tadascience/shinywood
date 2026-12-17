@@ -61,8 +61,12 @@
 
   // Targets ----------------------------------------------------------------
 
-  const find = (target) =>
-    document.getElementById(target) ?? document.querySelector(target);
+  // An id first, and of an input first: an output can have the same one.
+  function find(target) {
+    const same = [...document.querySelectorAll(`[id="${CSS.escape(target)}"]`)];
+    return same.find((el) => el.classList.contains("shiny-bound-input")) ??
+      same[0] ?? document.querySelector(target);
+  }
 
   // Some inputs hide their element, and draw something else next to it.
   function drawn(el) {

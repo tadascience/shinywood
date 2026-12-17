@@ -243,7 +243,7 @@ run_js <- function(movie, js, ...) {
 #' @name expect
 #' @examples
 #' movie("app", "demo.mp4") |>
-#'   expect_text("films", "Playtime") |>
+#'   expect_text("summary", "dist") |>
 #'   expect_js("document.querySelectorAll('li').length === n", n = 4)
 NULL
 

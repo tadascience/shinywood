@@ -34,6 +34,8 @@ canvas <- "
   </script>"
 
 ui <- fluidPage(
+  # The same id as the input, and before it.
+  textOutput("name"),
   textInput("name", "Name", "Nobody"),
   selectInput("fruit", "Fruit", c("Apple", "Pear", "Fig")),
   sliderInput("size", "Size", 0, 100, 50),
@@ -70,6 +72,7 @@ server <- function(input, output, session) {
     ", ",
     session$request$HTTP_ACCEPT_LANGUAGE
   ))
+  output$name <- renderText("An output")
   output$slept <- renderText({
     req(input$slow)
     Sys.sleep(1)

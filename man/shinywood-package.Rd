@@ -6,6 +6,8 @@
 \alias{shinywood-package}
 \title{shinywood: Film Demos of Shiny Apps from a Script}
 \description{
+\if{html}{\figure{logo.svg}{options: style='float: right' alt='logo' width='120'}}
+
 Write the demo video of a 'shiny' app as a script: a scenario of clicks, typing, drags and captions, played in the real app in a 'Chrome' browser without a window, and filmed image by image. When the app changes, run the script again. Steps wait until the app is idle, can check what it shows, and stop the film when something does not go as planned.
 }
 \author{

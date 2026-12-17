@@ -35,7 +35,8 @@
 #'
 #' @section Targets:
 #' The steps that point at something take a target, one of:
-#' * the id of an input, an output, or any element,
+#' * the id of an input, an output, or any element. When an input and an output have
+#'   the same one, it is the input,
 #' * a CSS selector, such as `"#history"` or `"[data-value=history]"`. The first
 #'   element that matches is used,
 #' * coordinates in the window, in CSS pixels from its top left, such as
@@ -49,18 +50,18 @@
 #' @return A movie, to add steps to.
 #' @export
 #' @examples
-#' app <- system.file("example", package = "shinywood")
+#' app <- system.file("examples-shiny", "03_reactivity", package = "shiny")
 #'
-#' watchlist <- movie(app, "watchlist.mp4") |>
-#'   say("Add a film to the list") |>
-#'   click("title") |>
-#'   type("Playtime") |>
-#'   click("add") |>
-#'   expect_text("films", "Playtime")
-#' watchlist
+#' reactivity <- movie(app, "reactivity.mp4") |>
+#'   say("The page follows what you choose") |>
+#'   click("dataset") |>
+#'   click("[data-value=cars]") |>
+#'   pause(1) |>
+#'   expect_text("summary", "dist")
+#' reactivity
 #'
 #' \dontrun{
-#' film(watchlist)
+#' film(reactivity)
 #' }
 movie <- function(
   app,

@@ -67,7 +67,8 @@ is. Waiting for the app is not filmed.
 
 The steps that point at something take a target, one of:
 \itemize{
-\item the id of an input, an output, or any element,
+\item the id of an input, an output, or any element. When an input and an output have
+the same one, it is the input,
 \item a CSS selector, such as \code{"#history"} or \code{"[data-value=history]"}. The first
 element that matches is used,
 \item coordinates in the window, in CSS pixels from its top left, such as
@@ -81,17 +82,17 @@ when it is not, or when something covers what they click on.
 }
 
 \examples{
-app <- system.file("example", package = "shinywood")
+app <- system.file("examples-shiny", "03_reactivity", package = "shiny")
 
-watchlist <- movie(app, "watchlist.mp4") |>
-  say("Add a film to the list") |>
-  click("title") |>
-  type("Playtime") |>
-  click("add") |>
-  expect_text("films", "Playtime")
-watchlist
+reactivity <- movie(app, "reactivity.mp4") |>
+  say("The page follows what you choose") |>
+  click("dataset") |>
+  click("[data-value=cars]") |>
+  pause(1) |>
+  expect_text("summary", "dist")
+reactivity
 
 \dontrun{
-film(watchlist)
+film(reactivity)
 }
 }
