@@ -13,3 +13,4 @@
 ^pkgdown$
 ^vignettes/articles$
 ^.*-failed\.jpg$
+^action\.yml$

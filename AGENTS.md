@@ -26,11 +26,11 @@ at a video: tests do not see it.
 | `R/film.R` | Play the steps, and encode the video |
 | `R/stage.R` | Chrome: images, pointer, keyboard, waiting |
 | `R/app.R` | The process of the app |
+| `action.yml` | The GitHub action, tried by `.github/workflows/action.yaml` |
 | `inst/js/shinywood.js` | In the page: idle, targets, checks, and drawing the pointer and captions |
 
 The website uses the template `tadascience/tada.pkgdown`. Its article films an app each time
-it is built. GitHub builds it with the recipe for GitHub Actions of the README: keep them
-the same.
+it is built.
 
 ## Design
 
