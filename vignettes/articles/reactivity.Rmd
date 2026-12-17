@@ -18,7 +18,7 @@ recorded it: it is filmed by the code of this page, each time the website is bui
 ```{=html}
 <video src="reactivity.mp4" poster="reactivity.jpg" width="1280" height="720"
   style="width: 100%; height: auto; border: 1px solid #dedede" controls muted playsinline
-  aria-label="The Reactivity example app of shiny. The pointer opens the menu of datasets and chooses cars: the summary and the table change. Then it clicks on the caption, and types Speed and stopping distance, which becomes the title of the page."></video>
+  aria-label="The Reactivity example app of shiny. The pointer opens the menu of datasets and chooses cars: the summary and the table change. Then it clicks on the caption, the view zooms in on it, and Speed and stopping distance is typed, which becomes the title of the page. The view zooms out."></video>
 ```
 
 ## Choose an app
@@ -67,9 +67,15 @@ Then, change the caption. `type()` writes where the focus is, so click on the fi
 demo <- demo |>
   say("And what you type") |>
   click("caption") |>
+  zoom_in("caption", zoom = 1.8) |>
   type("Speed and stopping distance", replace = TRUE) |>
-  pause(1.5)
+  pause(1.5) |>
+  zoom_out() |>
+  pause(1)
 ```
+
+The field is small, so `zoom_in()` brings it closer while we type, and `zoom_out()` shows the
+whole app again. The app does not know about it.
 
 ## Check how it ends
 

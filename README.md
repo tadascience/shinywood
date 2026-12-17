@@ -38,8 +38,11 @@ movie(app, "reactivity.mp4") |>
   pause(1) |>
   say("And what you type") |>
   click("caption") |>
+  zoom_in("caption", zoom = 1.8) |>
   type("Speed and stopping distance", replace = TRUE) |>
   pause(1.5) |>
+  zoom_out() |>
+  pause(1) |>
   expect_text("h3", "Speed and stopping distance") |>
   expect_text("summary", "dist") |>
   film()
@@ -64,7 +67,8 @@ movie(language = "en", path = "demo.mp4", app = \() {
 ```
 
 **Steps** are `click()`, `double_click()`, `move()`, `drag()`, `type()`, `press()` for
-keys, `pause()`, `say()` for captions, and `run_js()` for the rest. Between steps,
+keys, `zoom_in()` and `zoom_out()`, `pause()`, `say()` for captions, and `run_js()` for the
+rest. Between steps,
 shinywood waits for Shiny to be idle. This is not filmed.
 
 **Targets** are the id of an input, a CSS selector, coordinates, or `at_js()` for what is
@@ -83,7 +87,7 @@ stops. The error names the step, and an image shows what the app looked like:
 
 ```
 Error:
-! Step 2 of 10 failed: `click("data")`.
+! Step 2 of 13 failed: `click("data")`.
 ℹ This is what it looked like: 'reactivity-failed.jpg'.
 Caused by error:
 ! Nothing on the page matches `"data"`.

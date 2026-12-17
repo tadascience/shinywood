@@ -185,6 +185,54 @@ pause <- function(movie, seconds = 1) {
   add_step(movie, "pause", list(seconds), \(stage) shoot(stage, seconds))
 }
 
+#' Zoom
+#'
+#' `zoom_in()` shows a part of the window in all of the video, and `zoom_out()` all of the
+#' window again. The app does not know about it: this is only about what is filmed. The
+#' pointer gets larger, but captions do not change. When the pointer goes somewhere else, the
+#' view follows it.
+#'
+#' Text stays sharp. Images do not have more to show, so plots, and what is drawn on a canvas,
+#' are less sharp than the rest: a higher `scale` in [movie()] helps.
+#'
+#' @inheritParams say
+#' @param at What to have in the middle, as far as the sides of the window allow. A target: see
+#'   [movie()].
+#' @param zoom How much larger than without zoom. Another `zoom_in()` replaces the first one, so
+#'   use it with another target to go there, or with another `zoom`.
+#' @param seconds How long it takes.
+#' @inherit say return
+#' @export
+#' @examples
+#' movie("app", "demo.mp4") |>
+#'   click("name") |>
+#'   zoom_in("name") |>
+#'   type("Loss of a partner") |>
+#'   zoom_out()
+zoom_in <- function(movie, at, zoom = 2, seconds = 0.8) {
+  check_movie(movie)
+  check_target(at)
+  check_number(zoom)
+  if (zoom < 1) {
+    cli::cli_abort("{.arg zoom} must be 1 or more.")
+  }
+  check_number(seconds)
+  add_step(movie, "zoom_in", list(at, zoom = zoom), \(stage) {
+    position <- locate(stage, at, reachable = FALSE)
+    change_view(stage, view_around(stage, position, zoom), seconds)
+  })
+}
+
+#' @rdname zoom_in
+#' @export
+zoom_out <- function(movie, seconds = 0.8) {
+  check_movie(movie)
+  check_number(seconds)
+  add_step(movie, "zoom_out", list(), \(stage) {
+    change_view(stage, full_view, seconds)
+  })
+}
+
 #' Use JavaScript
 #'
 #' `at_js()` is a target that JavaScript finds, for what is not an element of the

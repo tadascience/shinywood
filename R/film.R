@@ -43,6 +43,8 @@ film <- function(movie, quiet = FALSE) {
     fps = movie$fps,
     images = 0L,
     next_image = 0,
+    size = c(movie$width, movie$height),
+    view = full_view,
     pointer = c(movie$width, movie$height) * 0.75,
     dragging = FALSE,
     side = "bottom"
@@ -104,6 +106,9 @@ play_step <- function(stage, steps, i, failed) {
       }
       seen <- tryCatch(
         {
+          # All of the window, also when zoomed in.
+          stage$view <- full_view
+          draw(stage)
           take_image(stage, failed)
           c(i = "This is what it looked like: {.file {failed}}.")
         },

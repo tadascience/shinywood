@@ -32,6 +32,7 @@ test_that("arguments are checked", {
     click(demo, 1)
     drag(demo, "a")
     press(demo, "Return")
+    zoom_in(demo, "a", zoom = 0.5)
     say(demo, 1)
     at_js("f(x)", 1)
     film(demo)
@@ -72,4 +73,30 @@ test_that("the objects that an app uses are found", {
 
   app <- shiny::shinyApp(shiny::fluidPage(), server)
   expect_setequal(names(global_objects(app)), c("sw_helper", "sw_data"))
+})
+
+test_that("views stay in the window, and follow the pointer", {
+  stage <- list(size = c(800, 600), view = full_view)
+  expect_equal(
+    view_around(stage, c(400, 300), 2),
+    list(x = 200, y = 150, zoom = 2)
+  )
+  expect_equal(
+    view_around(stage, c(10, 590), 2),
+    list(x = 0, y = 300, zoom = 2)
+  )
+
+  # Without zoom, there is nothing to follow.
+  expect_equal(view_showing(stage, c(799, 1)), full_view)
+  stage$view <- view_around(stage, c(400, 300), 2)
+  expect_equal(view_showing(stage, c(400, 300)), stage$view)
+  expect_equal(
+    view_showing(stage, c(799, 300)),
+    list(x = 400, y = 150, zoom = 2)
+  )
+
+  # What is in the corner of both views stays there.
+  between <- view_between(full_view, list(x = 400, y = 300, zoom = 2), 0.5)
+  expect_equal(between$x + 800 / between$zoom, 800)
+  expect_equal(view_between(full_view, stage$view, 1), stage$view)
 })

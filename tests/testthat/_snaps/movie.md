@@ -63,6 +63,11 @@
       ! "Return" is not a key.
       i Use a character or one of "Enter", "Tab", "Escape", "Backspace", "Delete", "Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Home", "End", "PageUp", and "PageDown", after "Alt+", "Ctrl+", "Meta+", or "Shift+" if needed.
     Code
+      zoom_in(demo, "a", zoom = 0.5)
+    Condition
+      Error in `zoom_in()`:
+      ! `zoom` must be 1 or more.
+    Code
       say(demo, 1)
     Condition
       Error in `say()`:

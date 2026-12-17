@@ -5,3 +5,5 @@
 
 * The repository is also a GitHub action, `tadascience/shinywood`, which films the
   scripts of a repository.
+
+* `zoom_in()` and `zoom_out()` show a part of the window in all of the video.
