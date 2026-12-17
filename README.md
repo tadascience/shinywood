@@ -105,7 +105,7 @@ Film the demo when the website is built, rather than committing a video. This re
 is also an action, which installs what filming needs, and runs your script:
 
 ```yaml
-- uses: tadascience/shinywood@main
+- uses: tadascience/shinywood@actions/v1
   with:
     script: website/demo.R
 ```

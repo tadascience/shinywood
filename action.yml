@@ -1,3 +1,11 @@
+# Used as tadascience/shinywood@actions/v1. This tag moves to each version of the action
+# that should be used, apart from the versions of the package:
+#
+#   git tag -f actions/v1 && git push --force origin refs/tags/actions/v1
+#
+# The action installs the package of the same commit, so moving the tag also updates the
+# package. For a change that breaks workflows, make actions/v2 instead.
+
 name: Film demos of Shiny apps
 description: Make movies of Shiny apps from R scripts, with the shinywood package
 author: tada.science

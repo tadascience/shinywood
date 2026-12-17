@@ -52,3 +52,5 @@ it is built.
 - Roxygen with markdown, testthat 3e, native pipe, formatted with Air.
 - Names do not mask functions of base R and its default packages.
 - Videos are never committed.
+- The tag `actions/v1` of the action moves only when the maintainer says so: see
+  `action.yml`.
