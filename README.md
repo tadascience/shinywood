@@ -123,9 +123,28 @@ jobs:
       # Then build the website, with the video.
 ```
 
-The video goes where the script says: with `movie(app, "website/demo.mp4")`, it is
-`website/demo.mp4` from the root of the repository, with `website/demo.jpg` next to it. They
-are there for the next steps of the job, and not kept after it. To download them from the
+Here, `website/demo.R` could be:
+
+```r
+library(shinywood)
+
+# The app of the package in this repository
+app <- function() {
+  pkgload::load_all()
+  run_my_app()
+}
+
+movie(app, "website/demo.mp4") |>
+  say("Choose a dataset") |>
+  click("dataset") |>
+  click("[data-value=cars]") |>
+  pause(2) |>
+  expect_text("summary", "dist") |>
+  film()
+```
+
+The video goes where the script says, from the root of the repository: `website/demo.mp4`,
+with its first image next to it, `website/demo.jpg`. They are there for the next steps of the job, and not kept after it. To download them from the
 page of the workflow, add a step:
 
 ```yaml
