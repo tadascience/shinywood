@@ -11,6 +11,12 @@ inputs:
       R script that films, such as website/demo.R. Several can be given, one per line.
       Without it, the action only installs what filming needs.
     default: ""
+  chrome-version:
+    description: >
+      Version of Chrome to film with, such as 133.0.6943.141 or latest-stable: see
+      https://github.com/rstudio/chromote/tree/main/setup-chromote. By default, it is the
+      Chrome of the machine, or latest-stable when there is none.
+    default: ""
   failed:
     description: >
       Name of the artifact with what the app looked like when a step failed. Choose another
@@ -26,9 +32,30 @@ runs:
       env:
         SHINYWOOD: ${{ github.action_path }}
       run: |
+        if (identical(unname(getOption("repos")["CRAN"]), "@CRAN@")) {
+          options(repos = c(CRAN = "https://cloud.r-project.org"))
+        }
         if (!requireNamespace("pak", quietly = TRUE)) install.packages("pak")
         path <- normalizePath(Sys.getenv("SHINYWOOD"), winslash = "/")
         pak::pak(paste0("local::", path), upgrade = FALSE, ask = FALSE)
+
+    - name: Look for Chrome
+      id: chrome
+      shell: Rscript {0}
+      env:
+        VERSION: ${{ inputs.chrome-version }}
+      run: |
+        version <- Sys.getenv("VERSION")
+        if (version == "" && is.null(chromote::find_chrome())) {
+          version <- "latest-stable"
+        }
+        cat("version=", version, "\n", sep = "", file = Sys.getenv("GITHUB_OUTPUT"), append = TRUE)
+
+    - name: Install Chrome
+      if: steps.chrome.outputs.version != ''
+      uses: rstudio/chromote/setup-chromote@actions/v1
+      with:
+        chrome-version: ${{ steps.chrome.outputs.version }}
 
     # A single file from PyPI. The av package needs many libraries on Linux.
     - name: Install ffmpeg

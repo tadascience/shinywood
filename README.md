@@ -128,7 +128,10 @@ like is in its artifacts. Without `script`, the action only installs, for a webs
 films while it is built, such as
 [the one of shinywood](https://tada.science/shinywood/articles/reactivity.html).
 
-It runs on Linux, macOS and Windows. Chrome is already there on the machines of GitHub.
+It runs on Linux, macOS and Windows, with the Chrome of the machine. To choose a version,
+so that the movie does not change with it, use `chrome-version`, such as `133.0.6943.141`.
+It is then installed with the
+[action of chromote](https://rstudio.github.io/chromote/articles/github-actions.html).
 
 ## On a web page
 

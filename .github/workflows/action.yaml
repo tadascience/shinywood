@@ -4,6 +4,10 @@ on:
   push:
     branches: [main]
   pull_request:
+  # To notice when a new version of Chrome or of ffmpeg breaks something.
+  schedule:
+    - cron: "0 8 * * 1"
+  workflow_dispatch:
 
 name: action
 
@@ -18,6 +22,9 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
+        chrome: [""]
+        include:
+          - {os: ubuntu-latest, chrome: latest-stable}
     env:
       LANGUAGE: en
     steps:
@@ -28,10 +35,11 @@ jobs:
       - uses: ./
         with:
           script: inst/demo.R
-          failed: failed-movie-${{ matrix.os }}
+          chrome-version: ${{ matrix.chrome }}
+          failed: failed-movie-${{ matrix.os }}${{ matrix.chrome }}
       - uses: actions/upload-artifact@v7
         with:
-          name: movie-${{ matrix.os }}
+          name: movie-${{ matrix.os }}${{ matrix.chrome }}
           path: reactivity.*
 
   failure:
