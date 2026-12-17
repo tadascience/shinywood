@@ -1,6 +1,6 @@
 Package: shinywood
 Title: Film Demos of Shiny Apps from a Script
-Version: 0.0.0.9000
+Version: 0.1.0
 Authors@R: c(
     person("Romain", "François", email = "romain@tada.science", role = c("aut", "cre")),
     person("tada.science", role = "cph")

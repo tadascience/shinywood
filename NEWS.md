@@ -1,4 +1,4 @@
-# shinywood (development version)
+# shinywood 0.1.0
 
 * First version: `movie()` describes a scenario, and `film()` plays it in the app
   and makes an MP4 file.
