@@ -100,7 +100,12 @@ drag <- function(movie, from, to = NULL, by = NULL, seconds = 1) {
     mouse(stage, "mousePressed")
     stage$dragging <- TRUE
     shoot(stage, 0.15)
-    go_to(stage, to %||% (stage$pointer + by), seconds, reachable = FALSE)
+    go_to(
+      stage,
+      to %||% as.vector(stage$pointer + by),
+      seconds,
+      reachable = FALSE
+    )
     shoot(stage, 0.15)
     stage$dragging <- FALSE
     mouse(stage, "mouseReleased")
@@ -198,8 +203,9 @@ pause <- function(movie, seconds = 1) {
 #' @inheritParams say
 #' @param at What to have in the middle, as far as the sides of the window allow. A target: see
 #'   [movie()].
-#' @param zoom How much larger than without zoom. Another `zoom_in()` replaces the first one, so
-#'   use it with another target to go there, or with another `zoom`.
+#' @param zoom How much larger than without zoom. By default, as much as it takes to see all of
+#'   the element, but 2 at most. It is also 2 for coordinates. Another `zoom_in()` replaces the
+#'   first one, so use it with another target to go there, or with another `zoom`.
 #' @param seconds How long it takes.
 #' @inherit say return
 #' @export
@@ -209,16 +215,19 @@ pause <- function(movie, seconds = 1) {
 #'   zoom_in("name") |>
 #'   type("Loss of a partner") |>
 #'   zoom_out()
-zoom_in <- function(movie, at, zoom = 2, seconds = 0.8) {
+zoom_in <- function(movie, at, zoom = NULL, seconds = 0.8) {
   check_movie(movie)
   check_target(at)
-  check_number(zoom)
-  if (zoom < 1) {
-    cli::cli_abort("{.arg zoom} must be 1 or more.")
+  if (!is.null(zoom)) {
+    check_number(zoom)
+    if (zoom < 1) {
+      cli::cli_abort("{.arg zoom} must be 1 or more.")
+    }
   }
   check_number(seconds)
   add_step(movie, "zoom_in", list(at, zoom = zoom), \(stage) {
     position <- locate(stage, at, reachable = FALSE)
+    zoom <- zoom %||% zoom_to_fit(stage, attr(position, "size"))
     change_view(stage, view_around(stage, position, zoom), seconds)
   })
 }

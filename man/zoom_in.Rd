@@ -5,7 +5,7 @@
 \alias{zoom_out}
 \title{Zoom}
 \usage{
-zoom_in(movie, at, zoom = 2, seconds = 0.8)
+zoom_in(movie, at, zoom = NULL, seconds = 0.8)
 
 zoom_out(movie, seconds = 0.8)
 }
@@ -15,8 +15,9 @@ zoom_out(movie, seconds = 0.8)
 \item{at}{What to have in the middle, as far as the sides of the window allow. A target: see
 \code{\link[=movie]{movie()}}.}
 
-\item{zoom}{How much larger than without zoom. Another \code{zoom_in()} replaces the first one, so
-use it with another target to go there, or with another \code{zoom}.}
+\item{zoom}{How much larger than without zoom. By default, as much as it takes to see all of
+the element, but 2 at most. It is also 2 for coordinates. Another \code{zoom_in()} replaces the
+first one, so use it with another target to go there, or with another \code{zoom}.}
 
 \item{seconds}{How long it takes.}
 }

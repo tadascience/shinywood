@@ -3,7 +3,7 @@
 
 open_browser <- function(stage, movie, url) {
   # Its own Chrome and not the one that chromote shares, so that it can be closed.
-  stage$browser <- chromote::Chrome$new()
+  stage$browser <- chromote::Chrome$new(args = chrome_args())
   stage$chromote <- chromote::Chromote$new(browser = stage$browser)
   stage$session <- stage$chromote$new_session()
   chrome(
@@ -38,6 +38,27 @@ open_browser <- function(stage, movie, url) {
   if (!is.null(answer$errorText)) {
     cli::cli_abort("Could not open {.url {url}}: {answer$errorText}.")
   }
+}
+
+# On macOS, Chrome runs from a temporary copy of itself, so that it can be updated while it
+# runs. When several start and stop together, the copy can be gone too early: Chrome then
+# crashes, and macOS shows it to the user. Films are short, and do not need the copy.
+chrome_args <- function(
+  args = chromote::get_chrome_args(),
+  macos = Sys.info()[["sysname"]] == "Darwin"
+) {
+  if (!macos) {
+    return(args)
+  }
+  args <- as.character(args)
+  # Chrome only uses the last one.
+  option <- "--disable-features="
+  features <- startsWith(args, option)
+  disabled <- c(
+    substring(args[features], nchar(option) + 1),
+    "MacAppCodeSignClone"
+  )
+  c(args[!features], paste0(option, paste(disabled, collapse = ",")))
 }
 
 # Sends a command to Chrome, and waits for its answer. chromote can wait too, but then an
@@ -209,6 +230,14 @@ avoid_caption <- function(stage, position) {
 
 full_view <- list(x = 0, y = 0, zoom = 1)
 
+# To see all of an element, with some room around it. Small ones do not fill the view.
+zoom_to_fit <- function(stage, size, most = 2) {
+  if (is.null(size)) {
+    return(most)
+  }
+  min(max(0.8 * min(stage$size / size), 1), most)
+}
+
 # The view that has a position in its middle, or as close as the window allows.
 view_around <- function(stage, position, zoom) {
   size <- stage$size / zoom
@@ -257,6 +286,7 @@ ease <- function(stage, seconds) {
 
 # Pointer ------------------------------------------------------------------
 
+# A position, with the size of the element if it is one.
 locate <- function(stage, target, reachable) {
   if (is.numeric(target)) {
     finder <- paste0("() => ", to_js(unname(target)))
@@ -270,7 +300,8 @@ locate <- function(stage, target, reachable) {
     js_call("shinywood.locate", I(finder), reachable, stage$timeout * 1000)
   )
   if (is.null(found$why)) {
-    return(c(found$x, found$y))
+    size <- c(found$width, found$height)
+    return(structure(c(found$x, found$y), size = size))
   }
   detail <- found$detail
   if (is.numeric(unlist(detail))) {

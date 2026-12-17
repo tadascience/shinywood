@@ -100,3 +100,24 @@ test_that("views stay in the window, and follow the pointer", {
   expect_equal(between$x + 800 / between$zoom, 800)
   expect_equal(view_between(full_view, stage$view, 1), stage$view)
 })
+
+test_that("zooming in fits the element, within limits", {
+  stage <- list(size = c(800, 600))
+  expect_equal(zoom_to_fit(stage, NULL), 2)
+  expect_equal(zoom_to_fit(stage, c(100, 20)), 2)
+  expect_equal(zoom_to_fit(stage, c(400, 20)), 1.6)
+  expect_equal(zoom_to_fit(stage, c(100, 400)), 1.2)
+  expect_equal(zoom_to_fit(stage, c(800, 2000)), 1)
+})
+
+test_that("Chrome does not copy itself on macOS, and keeps the other arguments", {
+  expect_equal(chrome_args("--mute-audio", macos = FALSE), "--mute-audio")
+  expect_equal(
+    chrome_args(c("--disable-features=A,B", "--mute-audio"), macos = TRUE),
+    c("--mute-audio", "--disable-features=A,B,MacAppCodeSignClone")
+  )
+  expect_equal(
+    chrome_args(NULL, macos = TRUE),
+    "--disable-features=MacAppCodeSignClone"
+  )
+})

@@ -134,7 +134,7 @@
       if (!usable(x, y)) {
         return { why: "covered", detail: describe(topmost(x, y)) };
       }
-      return { x, y };
+      return { x, y, width: box.width, height: box.height };
     }
     const [x, y] = Array.isArray(found) ? found : [found.x, found.y];
     if (!Number.isFinite(x) || !Number.isFinite(y)) {

@@ -58,6 +58,13 @@ test_that("the view zooms, also in a page that is scrolled, and the app does not
     real_close(stage)
   })
   test_movie() |>
+    run_js("document.getElementById('canvas').style.width = '500px'") |>
+    zoom_in("canvas") |>
+    film(quiet = TRUE)
+  # With its border, the canvas takes 80% of the width.
+  expect_equal(images$view$zoom, 0.8 * 800 / 502, tolerance = 0.01)
+
+  test_movie() |>
     run_js("window.resized = 0; addEventListener('resize', () => resized++)") |>
     run_js(
       "document.getElementById('far').style.cssText = 'background: #f00; color: #f00'"
