@@ -75,7 +75,13 @@ demo <- demo |>
 ```
 
 The field is small, so `zoom_in()` brings it closer while we type, and `zoom_out()` shows the
-whole app again. The app does not know about it.
+whole app again:
+
+- By default, `zoom_in()` fits the element, and at most doubles its size. With `zoom = 1.8`,
+  the title that changes next to the field is in the view too.
+- To go from one place to another, use `zoom_in()` again, without `zoom_out()` in between. The
+  view also follows the pointer when it goes to something that is out of it.
+- The app does not know about it: only what is filmed changes, and text stays sharp.
 
 ## Check how it ends
 
@@ -121,10 +127,17 @@ script either makes an up-to-date video, or says what to change.
 
 ## Put it on a web page
 
+Show the first image while the video loads, describe it for people who cannot see it, and
+do not play it by itself for people who prefer less motion:
+
 ```html
-<video src="reactivity.mp4" poster="reactivity.jpg" width="1280" height="720"
-  controls muted playsinline aria-label="What happens in the video"></video>
+<video id="demo" src="reactivity.mp4" poster="reactivity.jpg" width="1280" height="720"
+  muted loop playsinline controls aria-label="What happens in the video"></video>
+<script>
+  if (matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+    document.getElementById("demo").play();
+  }
+</script>
 ```
 
-Describe the video in `aria-label`, for people who cannot see it. To film when a website
-is built, as here, see [Film on GitHub Actions](github-actions.html).
+To film when a website is built, as here, see [Film on GitHub Actions](github-actions.html).
