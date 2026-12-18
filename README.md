@@ -107,7 +107,7 @@ in the app while a scene shows:
 
 ```r
 movie(app, "tour.mp4") |>
-  trailer::tour_movie(guide) |>
+  trailer::set_tour(guide) |>
   trailer::play_scene(1) |>
   trailer::play_scene("Choose a dataset") |>
   click("dataset") |>
