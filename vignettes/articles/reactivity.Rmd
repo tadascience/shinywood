@@ -141,3 +141,4 @@ do not play it by itself for people who prefer less motion:
 ```
 
 To film when a website is built, as here, see [Film on GitHub Actions](github-actions.html).
+To film a guided tour of an app, see [trailer](https://tada.science/trailer/).
