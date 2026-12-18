@@ -99,6 +99,25 @@ Caused by error:
 - Fonts are the ones of the computer that films, so a video made on Linux looks a bit
   different from one made on a Mac.
 
+## Film a guided tour
+
+[trailer](https://tada.science/trailer/) writes guided tours of Shiny apps, as a pipe of
+scenes. A movie can play a tour, scene by scene, with the steps of shinywood doing things
+in the app while a scene shows:
+
+```r
+movie(app, "tour.mp4") |>
+  trailer::tour_movie(guide) |>
+  trailer::play_scene(1) |>
+  trailer::play_scene("Choose a dataset") |>
+  click("dataset") |>
+  click("[data-value=cars]") |>
+  trailer::end_tour() |>
+  film()
+```
+
+See [Film a tour](https://tada.science/trailer/articles/reactivity.html).
+
 ## Learn more
 
 - [Make a movie](https://tada.science/shinywood/articles/reactivity.html) goes through the
